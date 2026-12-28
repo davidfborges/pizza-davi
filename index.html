@@ -490,7 +490,7 @@ function podeMais(m){ return escolha.length < limite() && (m.restam == null || q
 
 function cartao(m, varias){
   var q = qtdDe(m.i), sobra = m.restam == null ? null : m.restam - q, f = fotoDe(m), pode = podeMais(m);
-  var est = sobra == null ? '' : sobra <= 0 ? (q ? (q > 1 ? 'As últimas são suas' : 'A última é sua') : 'Esgotada') : sobra === 1 ? 'Resta apenas 1' : sobra + ' disponíveis';
+  var est = sobra == null ? '' : sobra <= 0 ? (q ? (q > 1 ? 'As últimas são suas' : 'A última é sua') : 'Esgotada') : sobra === 1 ? 'Resta apenas 1' : ''; // a quantidade só aparece na última
   var acao = q
     ? '<div class="step"><button type="button" data-acao="menos" data-i="' + m.i + '" aria-label="Tirar uma ' + esc(m.sabor) + '">−</button><output>' + q + '</output><button type="button" data-acao="mais" data-i="' + m.i + '" aria-label="Mais uma ' + esc(m.sabor) + '"' + (pode ? '' : ' disabled') + '>+</button></div>'
     : '<button class="add" type="button" data-acao="mais" data-i="' + m.i + '"' + (pode ? '' : ' disabled') + '>' + (m.restam === 0 ? 'Esgotada' : esc(tx('quero'))) + '</button>';
