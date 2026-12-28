@@ -576,7 +576,7 @@ $('btnReservar').onclick = function(){
 function abrirPedido(p){
   pedidoAtual = p; guardaTextos(p);
   try { google.script.history.push({}, { pedido: p.codigo }); } catch (e) {}
-  if (p.pix && !p.automatico && (p.situacao === 'Aguardando pagamento' || p.situacao === 'Expirada')) {
+  if (p.pix && !p.automatico && !p.depois && (p.situacao === 'Aguardando pagamento' || p.situacao === 'Expirada')) {
     if (!info) { // aberto pelo link do pedido: monta a comanda por trás da janela
       google.script.run.withSuccessHandler(function(r){ guardaTextos(r); info = r; escolha = []; montarCardapio(); mostrar('telaPedido'); abrirJanelaPix(p); })
         .withFailureHandler(function(){ montarStatus(); mostrar('telaStatus'); }).obterInfo();
@@ -628,11 +628,11 @@ function montarStatus(){
     'Pago': ['ok', 'Reserva confirmada'], 'Retirado': ['ok', 'Entregue'],
     'Expirada': ['ruim', 'Prazo vencido'], 'Pago após expirar': ['ruim', 'Pago após o prazo'], 'Cancelada': ['ruim', 'Cancelada']
   };
-  var e = estados[sit] || ['espera', sit];
+  var e = p.depois ? ['espera', 'Ainda não pago'] : estados[sit] || ['espera', sit];
   $('stEstado').className = 'estado ' + e[0];
   $('stEstado').lastChild.textContent = e[1];
 
-  var mostraPix = !!p.pix;
+  var mostraPix = !!p.pix && !p.depois;
   $('blocoPix').classList.toggle('oculto', !mostraPix);
   $('blocoManual').classList.toggle('oculto', !mostraPix || p.automatico);
   if (mostraPix) {
@@ -665,8 +665,17 @@ function montarStatus(){
       : esc(tx('expX'))) + '</p>';
   else if (sit === 'Pago após expirar') msg = '<h2>PIX após o prazo</h2><p>O pagamento chegou depois do prazo e as pizzas desta fornada acabaram. Vamos falar com você pelo WhatsApp para devolver o valor ou combinar a próxima fornada.</p>';
   else if (sit === 'Cancelada') msg = bloco('cancT', 'cancX');
+  else if (p.depois) msg = '<h2>Reserva garantida</h2><p>' + esc(p.primeiroNome) + ', as suas pizzas estão guardadas, sem prazo. <b>O pagamento ainda não foi feito.</b></p>' +
+    (p.chave && !p.automatico ? '<p>PIX de <b>' + brl(p.total) + '</b> para a chave <b>' + esc(p.chave) + '</b></p><button class="cta" type="button" id="depoisPaguei">Já paguei</button><div class="erro" id="erroDepois"></div>' : '');
   $('blocoMsg').innerHTML = msg;
   $('blocoMsg').classList.toggle('oculto', !msg);
+  if ($('depoisPaguei')) $('depoisPaguei').onclick = function(){
+    var b = this; b.disabled = true; b.textContent = 'Enviando…'; erro('erroDepois', '');
+    google.script.run
+      .withSuccessHandler(function(n){ pedidoAtual = n; montarStatus(); window.scrollTo(0,0); })
+      .withFailureHandler(function(x){ b.disabled = false; b.textContent = 'Já paguei'; erro('erroDepois', x.message); })
+      .informarPagamento(p.codigo, null);
+  };
 }
 
 function iniciarRelogio(p){
