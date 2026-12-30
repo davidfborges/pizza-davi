@@ -140,6 +140,13 @@ h2:focus{outline:none}
 .quadro{display:none}
 .chv{display:block;background:var(--creme);border-radius:14px;padding:12px 14px;font-weight:600;text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;margin-top:14px}
 .chv.longa{font-weight:400;font-size:13px;max-height:62px;overflow:hidden;text-align:left;color:var(--marrom)}
+/* cartão, sempre com o preço à vista antes do toque */
+.cart{margin-top:16px;border-top:1.5px solid var(--linha);padding-top:14px;text-align:left}
+.cart .bt{margin-top:12px}.cart .bt.k{background:none;box-shadow:inset 0 0 0 2px var(--oliva);color:var(--oliva)}
+.dois{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:0 28px}.dois span{color:var(--marrom);font-size:15px}.dois b{display:block;font-family:var(--cond);font-weight:800;font-size:26px;line-height:1.05;color:var(--tinta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cart p,.cartao .cart p,.pix .cart p{margin-top:8px;font-size:15px;color:var(--marrom)}
+.comanda .dois{margin-top:12px}
+.recusado{background:var(--terraf);color:#8E3A1C;font-weight:600;border-radius:14px;padding:12px 14px;margin-top:14px!important}
 .passos{margin:14px 0 0;padding-left:22px;display:grid;gap:6px}
 .pilha{display:grid;gap:10px;margin-top:14px}
 .anexo{cursor:pointer}.anexo input{position:absolute;opacity:0;width:1px;height:1px}
@@ -222,6 +229,7 @@ footer a{color:var(--oliva);font-weight:600;display:inline-flex;align-items:cent
         <div class="lista" id="lista"></div>
         <div class="total"><span id="qtd">Total</span><b id="total">R$ 0</b></div>
         <p class="pagamento" id="avisoPagamento"></p>
+        <div class="dois oculto" id="doisPrecos"></div>
         <div class="resumo" id="resumoRet"></div>
         <div id="blocoHoras" class="oculto"><div class="campos"><span class="rot">Horário de retirada</span></div><div class="horas" id="horas" role="group" aria-label="Horário de retirada"></div></div>
         <form class="campos" id="dados" novalidate>
@@ -253,6 +261,7 @@ footer a{color:var(--oliva);font-weight:600;display:inline-flex;align-items:cent
         <div class="erro" id="erroPix" role="alert"></div>
       </div>
     </div>
+    <div class="cart oculto" id="cartStatus"></div>
     <div class="detalhes" id="detalhes"></div>
     <div class="pilha" id="stContatos"></div>
   </section>
@@ -270,6 +279,7 @@ footer a{color:var(--oliva);font-weight:600;display:inline-flex;align-items:cent
   <span class="chv" id="pixChave"></span>
   <div class="pilha"><button class="bt v" type="button" id="copiarChave">Copiar chave</button><button class="bt t" type="button" id="combinado">Combinado</button></div>
   <div class="erro" id="erroCombinado" role="alert"></div>
+  <div class="cart oculto" id="cartJanela"></div>
   <p class="cod" id="msgRec"></p>
   <button class="liso" type="button" id="fecharPix">Ver minha reserva</button>
 </div></div>
@@ -296,7 +306,7 @@ var FOTOS = {}; ['semfoto','discosem','discocom','bacon','abobrinha','queijos','
 var info = null, infoEm = 0, escolha = [], horaEscolhida = '', pedidoAtual = null, relogio = null, vigia = null, secaoAtual = 0, tela = '';
 
 // Textos que o Davi muda na aba Site do painel. Sem mudança, vale o texto daqui.
-var TEXTO = {"titulo": "Pré-assada e congelada", "sub": "É só terminar no seu forno", "rodape": "", "duvida": "Ficou alguma dúvida? Fale com {contatos}.", "insta": "@pizzadodavi.intermares", "fechadoT": "Reservas fechadas", "fechadoX": "No momento não há fornada aberta. Acompanhe o grupo para a próxima.", "esgotT": "Esgotado", "esgotX": "As pizzas desta fornada já foram reservadas. Acompanhe o grupo para a próxima.", "retirada": "Retirada", "tam": "Qual tamanho vai ser?", "tamSub": "Escolha os sabores e garanta a sua reserva.", "quero": "Quero esta", "comanda": "Sua comanda", "pagamento": "Faça o PIX para garantir sua reserva", "reservar": "Reservar minhas pizzas", "pixT": "Pizzas reservadas!", "pixX": "Agora é só fazer o PIX de {valor} para a chave abaixo.", "pixB": "Combinado", "chama": "A gente chama você no WhatsApp.", "avisoT": "Recebemos o seu aviso", "avisoX": "As pizzas estão separadas. Assim que o PIX for conferido, a reserva aparece como confirmada.", "pagoT": "Reserva confirmada!", "pagoX": "Obrigado, {nome}. O PIX chegou e as suas pizzas estão garantidas.", "retT": "Bom apetite!", "retX": "Obrigado pela preferência.", "expT": "O prazo acabou", "expX": "As pizzas voltaram para a venda. Se você já pagou, toque em Já paguei: se ainda houver pizzas, a reserva volta a valer.", "cancT": "Reserva cancelada", "cancX": "Fale com a gente pelo WhatsApp se tiver dúvidas.", "mapa": "https://www.google.com/maps/dir/?api=1&destination=Soleil+Business+Center+Intermares", "ver": "Ver minha comanda", "voltar": "Escolher mais pizzas", "zap": "Chamar no WhatsApp", "jaTem": "Já reservou? A sua retirada é", "guarde": "Guarde o link da sua reserva para acompanhar."};
+var TEXTO = {"titulo": "Pré-assada e congelada", "sub": "É só terminar no seu forno", "rodape": "", "duvida": "Ficou alguma dúvida? Fale com {contatos}.", "insta": "@pizzadodavi.intermares", "fechadoT": "Reservas fechadas", "fechadoX": "No momento não há fornada aberta. Acompanhe o grupo para a próxima.", "esgotT": "Esgotado", "esgotX": "As pizzas desta fornada já foram reservadas. Acompanhe o grupo para a próxima.", "retirada": "Retirada", "tam": "Qual tamanho vai ser?", "tamSub": "Escolha os sabores e garanta a sua reserva.", "quero": "Quero esta", "comanda": "Sua comanda", "pagamento": "Faça o PIX para garantir sua reserva", "reservar": "Reservar minhas pizzas", "pixT": "Pizzas reservadas!", "pixX": "Agora é só fazer o PIX de {valor} para a chave abaixo.", "pixB": "Combinado", "chama": "A gente chama você no WhatsApp.", "avisoT": "Recebemos o seu aviso", "avisoX": "As pizzas estão separadas. Assim que o PIX for conferido, a reserva aparece como confirmada.", "pagoT": "Reserva confirmada!", "pagoX": "Obrigado, {nome}. O PIX chegou e as suas pizzas estão garantidas.", "retT": "Bom apetite!", "retX": "Obrigado pela preferência.", "expT": "O prazo acabou", "expX": "As pizzas voltaram para a venda. Se você já pagou, toque em Já paguei: se ainda houver pizzas, a reserva volta a valer.", "cancT": "Reserva cancelada", "cancX": "Fale com a gente pelo WhatsApp se tiver dúvidas.", "mapa": "https://www.google.com/maps/dir/?api=1&destination=Soleil+Business+Center+Intermares", "ver": "Ver minha comanda", "voltar": "Escolher mais pizzas", "zap": "Chamar no WhatsApp", "jaTem": "Já reservou? A sua retirada é", "guarde": "Guarde o link da sua reserva para acompanhar.", "cartaoB": "Pagar com cartão", "cartaoX": "O valor no cartão inclui a taxa do Mercado Pago.", "cartaoY": "Ainda não fez o PIX? Se preferir, pague com cartão."};
 var textos = {}, figs = {};
 try { textos = JSON.parse(localStorage.getItem('textos') || '{}') || {}; } catch (e) {}
 function tx(k){ var v = textos[k]; return v === '(sem texto)' ? '' : v || TEXTO[k]; }
@@ -369,6 +379,31 @@ function pintarRodape(d){
   var quem = c.map(function(x){ return '<a href="' + esc(wa(x)) + '" target="_blank" rel="noopener">' + esc(x.nome + ', ' + fone(x.numero)) + '</a>'; }).join(' ou ');
   $('duvida').innerHTML = c.length || t.indexOf('{contatos}') < 0 ? comValor(t, '{contatos}', quem) : '';
 }
+
+// ====================== cartão: só aparece quando o servidor diz que dá
+var volta = null; // quem acabou de voltar da página do Mercado Pago: { id, ok, n }
+function noCartao(total, taxa){ return Math.ceil(total * 100 / (1 - taxa / 100) - 1e-6) / 100; }
+function doisPrecos(pix, cartao){ return '<div><span>PIX</span><b>' + brl(pix) + '</b></div><div><span>Cartão de crédito</span><b>' + brl(cartao) + '</b></div>'; }
+function pintarCartao(p){
+  var ve = !!p.cartao && !volta, h = '';
+  if (ve) h = (p.situacao === 'Pagamento informado' && tx('cartaoY') ? '<p style="margin-top:0;margin-bottom:12px">' + esc(tx('cartaoY')) + '</p>' : '') +
+    '<div class="dois">' + doisPrecos(p.total, p.cartao.valor) + '</div>' + (tx('cartaoX') ? '<p>' + comValor(tx('cartaoX'), '{valor}', brl(p.cartao.valor)) + '</p>' : '') +
+    '<button class="bt k" type="button" data-cartao>' + esc(tx('cartaoB')) + '</button><div class="erro" role="alert"></div>';
+  ['cartStatus','cartJanela'].forEach(function(id){ $(id).classList.toggle('oculto', !ve); $(id).innerHTML = h; });
+}
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-cartao]'); if (!b || b.disabled || !pedidoAtual) return;
+  var er = b.parentNode.querySelector('.erro'); er.style.display = 'none'; b.disabled = true; b.textContent = 'Abrindo o pagamento…';
+  function solta(m){ b.disabled = false; b.textContent = tx('cartaoB'); er.textContent = m; er.style.display = m ? 'block' : 'none'; }
+  api('criarLinkCartao', [pedidoAtual.codigo], function(r){
+    if (!/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.br)?\//.test(r.url)) return solta('Não consegui abrir o cartão. Tente de novo ou pague por PIX.');
+    if (r.valor !== pedidoAtual.cartao.valor) { solta(''); recarregarPedido(true); return; } // o preço mudou: mostra o novo antes
+    irPara(r.url);
+  }, function(e){ solta(e.message); if (/já está pago|prazo/.test(e.message)) recarregarPedido(true); });
+});
+function irPara(u){ location.href = u; }
+// voltou com a seta do navegador: a página vem congelada, com o botão travado
+window.addEventListener('pageshow', function(ev){ if (ev.persisted && tela === 'telaStatus' && pedidoAtual) { pintarCartao(pedidoAtual); recarregarPedido(); } });
 
 // ====================== cardápio
 function recebe(r){ guardaTextos(r); info = r; infoEm = Date.now(); escolha = []; montarCardapio(); }
@@ -492,6 +527,7 @@ function atualizar(){
     return '<div class="linha">' + imgDe(m, '', 52) + '<div><b>' + esc(m.sabor) + '</b><small>' + brl(m.preco * q) + (q > 1 ? ', ' + brl(m.preco) + ' cada' : '') + '</small>' + ops.map(function(x){ return '<small>' + esc(x) + '</small>'; }).join('') + '</div>' + passo(m) + '</div>';
   }).join('') || '<p class="vazia">Nenhuma pizza escolhida ainda.</p>';
   $('qtd').textContent = n ? pizzas(n) : 'Total';
+  $('doisPrecos').classList.toggle('oculto', !(info.cartao != null && n)); if (info.cartao != null && n) $('doisPrecos').innerHTML = doisPrecos(total, noCartao(total, info.cartao));
   $('total').textContent = brl(total); $('bv').textContent = brl(total); $('bq').textContent = n;
   $('btnIrFinalizar').setAttribute('aria-label', tx('ver') + ', ' + pizzas(n) + ', ' + brl(total));
   barra();
@@ -558,7 +594,7 @@ function abrirPedido(p, novo){
   montarStatus(); mostrar('telaStatus');
   if (novo && esperaPix(p)) abrirJanelaPix(p);
 }
-function abrirPeloLink(c){ mostrar('carregando'); $('ossos').classList.remove('oculto'); $('falha').classList.add('oculto'); api('consultarPedido', [c], function(p){ abrirPedido(p); }, function(e){ if (/conexão/.test(e.message)) { $('ossos').classList.add('oculto'); $('falha').classList.remove('oculto'); $('falhaTexto').textContent = e.message; } else carregarInfo(); }); }
+function abrirPeloLink(c, pag){ mostrar('carregando'); $('ossos').classList.remove('oculto'); $('falha').classList.add('oculto'); api('consultarPedido', pag ? [c, pag] : [c], function(p){ abrirPedido(p); }, function(e){ if (/conexão/.test(e.message)) { $('ossos').classList.add('oculto'); $('falha').classList.remove('oculto'); $('falhaTexto').textContent = e.message; } else carregarInfo(); }); }
 
 function abrirJanelaPix(p){
   $('pixTexto').innerHTML = comValor(tx('pixX'), '{valor}', '<span class="g">' + brl(p.total) + '</span>');
@@ -585,12 +621,15 @@ function montarStatus(){
   $('stContatos').innerHTML = (p.contatos || []).map(function(c){ return '<a class="bt" href="' + esc(wa(c) + '?text=' + encodeURIComponent('Oi! É sobre a minha reserva ' + p.codigo + '.')) + '" target="_blank" rel="noopener">' + ic('whats') + esc(tx('zap')) + ((p.contatos || []).length > 1 ? ', ' + esc(c.nome) : '') + '</a>'; }).join('');
   $('btnGuardar').innerHTML = ic('link') + (navigator.share ? 'Compartilhar o link' : 'Copiar o link');
 
-  var estados = { 'Aguardando pagamento': ['espera', 'Aguardando o PIX'], 'Pagamento informado': ['espera', 'Conferindo o PIX'], 'Pago': ['ok', 'Reserva confirmada'], 'Retirado': ['ok', 'Entregue'],
+  var estados = { 'Aguardando pagamento': ['espera', p.cartao ? 'Aguardando o pagamento' : 'Aguardando o PIX'], 'Pagamento informado': ['espera', 'Conferindo o PIX'], 'Pago': ['ok', 'Reserva confirmada'], 'Retirado': ['ok', 'Entregue'],
     'Expirada': ['ruim', 'Prazo vencido'], 'Pago após expirar': ['ruim', 'Pago após o prazo'], 'Cancelada': ['ruim', 'Cancelada'] };
   var e = p.depois ? ['espera', 'Ainda não pago'] : estados[sit] || ['espera', sit];
+  var pago = sit === 'Pago' || sit === 'Retirado', recusou = volta && !volta.ok;
+  if (pago || recusou) volta = null;
+  if (volta) e = ['espera', 'Conferindo o cartão'];
   $('stEstado').className = 'estado ' + e[0]; $('stEstado').lastChild.textContent = e[1];
 
-  var mostraPix = !!p.pix && !p.depois, vencida = sit === 'Expirada';
+  var mostraPix = !!p.pix && !p.depois && !volta, vencida = sit === 'Expirada';
   $('blocoPix').classList.toggle('oculto', !mostraPix || vencida && p.automatico);
   $('blocoManual').classList.toggle('oculto', !mostraPix || p.automatico);
   if (mostraPix) {
@@ -599,7 +638,8 @@ function montarStatus(){
     $('passos').innerHTML = '<li>Copie o código e abra o aplicativo do seu banco.</li><li>Escolha <b>PIX copia e cola</b> e cole. O valor já vai certo.</li>' + (p.automatico ? '<li>Pronto. Esta página confirma sozinha em poucos segundos.</li>' : '<li>Volte aqui e toque em <b>Já paguei</b>.</li>');
     iniciarRelogio(p);
   } else clearInterval(relogio);
-  vigiar(p.automatico && sit === 'Aguardando pagamento');
+  vigiar(!!volta || p.automatico && sit === 'Aguardando pagamento');
+  pintarCartao(p);
 
   var m = mapa(), l = function(a, b){ return '<div class="l"><span>' + a + '</span><span>' + b + '</span></div>'; };
   $('detalhes').innerHTML = l('Pizzas', esc(p.itens)) + (mostraPix ? '' : l('Total', brl(p.total))) + l('Código', esc(p.codigo)) +
@@ -609,7 +649,9 @@ function montarStatus(){
   var combinar = esc(p.entrega ? 'Vamos chamar você no WhatsApp para combinar a entrega.' : tx('chama'));
   function bloco(a, b, mais){ return '<h2>' + esc(tx(a)) + '</h2><p>' + comValor(tx(b), '{nome}', esc(p.primeiroNome)) + (mais ? ' ' + mais : '') + '</p>'; }
   var msg = '';
-  if (sit === 'Pago') msg = bloco('pagoT', 'pagoX', combinar);
+  if (volta) msg = volta.n < 25 ? '<h2>Conferindo o cartão</h2><p>Esta página confirma sozinha em poucos segundos.</p>'
+    : '<h2>Ainda sem a confirmação</h2><p>Se o valor já foi cobrado, não pague de novo. A reserva aparece como confirmada assim que o Mercado Pago avisar.</p><div class="pilha"><button class="bt" type="button" id="btnVoltaPagar">Não paguei, ver as formas de pagar</button></div>';
+  else if (sit === 'Pago') msg = bloco('pagoT', 'pagoX', combinar);
   else if (sit === 'Retirado') msg = bloco('retT', 'retX');
   else if (sit === 'Pagamento informado') msg = bloco('avisoT', 'avisoX', combinar);
   else if (vencida) msg = '<h2>' + esc(tx('expT')) + '</h2><p>' + (p.automatico ? 'O PIX não foi pago a tempo e as pizzas voltaram para a venda. Se ainda houver pizzas, faça uma nova reserva.' : esc(tx('expX'))) + '</p>';
@@ -618,7 +660,10 @@ function montarStatus(){
   else if (p.depois) msg = '<h2>Reserva garantida</h2><p>' + esc(p.primeiroNome) + ', as suas pizzas estão guardadas, sem prazo. <b>O pagamento ainda não foi feito.</b></p>' +
     (p.chave && !p.automatico ? '<p>PIX de <b>' + brl(p.total) + '</b> para a chave:</p><span class="chv" id="depoisChave">' + esc(p.chave) + '</span><div class="pilha"><button class="bt v" type="button" id="depoisCopia">Copiar chave</button><button class="bt t" type="button" id="depoisPaguei">Já paguei</button></div><div class="erro" id="erroDepois" role="alert"></div>' : '');
   else if (mostraPix) msg = '<h2>' + esc(tx('pixT')) + '</h2>';
+  if (p.pagoCartao) msg = msg.replace('O PIX chegou', 'O pagamento no cartão foi aprovado');
+  if (recusou && !pago) msg += '<p class="recusado">O pagamento no cartão não foi concluído. Você pode tentar de novo ou pagar por PIX.</p>';
   $('blocoMsg').innerHTML = msg;
+  if ($('btnVoltaPagar')) $('btnVoltaPagar').onclick = function(){ volta = null; montarStatus(); };
   if ($('depoisPaguei')) { $('depoisPaguei').onclick = function(){ informar(this, 'erroDepois', 'Já paguei'); }; $('depoisCopia').onclick = function(){ copiar(p.chave, this, $('depoisChave'), 'Copiar chave'); }; }
 }
 
@@ -642,10 +687,10 @@ function iniciarRelogio(p){
 }
 function vigiar(ligado){
   clearTimeout(vigia); if (!ligado) return;
-  vigia = setTimeout(function(){ api('consultarPedido', [pedidoAtual.codigo], function(p){ var mudou = p.situacao !== pedidoAtual.situacao; pedidoAtual = p; if (mudou) { montarStatus(); window.scrollTo(0,0); } else vigiar(true); }, function(){ vigiar(true); }); }, 4000);
+  vigia = setTimeout(function(){ api('consultarPedido', volta && volta.id ? [pedidoAtual.codigo, volta.id] : [pedidoAtual.codigo], function(p){ var mudou = p.situacao !== pedidoAtual.situacao; pedidoAtual = p; if (volta) volta.n++; if (mudou || volta && volta.n === 25) { montarStatus(); window.scrollTo(0,0); } else vigiar(!volta || volta.n < 25); }, function(){ vigiar(true); }); }, 4000);
 }
 function parar(){ clearInterval(relogio); clearTimeout(vigia); }
-function recarregarPedido(){ api('consultarPedido', [pedidoAtual.codigo], function(p){ var mudou = p.situacao !== pedidoAtual.situacao; pedidoAtual = p; if (mudou) { $('janelaPix').classList.add('oculto'); montarStatus(); } }); }
+function recarregarPedido(tudo){ api('consultarPedido', [pedidoAtual.codigo], function(p){ var mudou = p.situacao !== pedidoAtual.situacao; pedidoAtual = p; if (mudou || tudo) { $('janelaPix').classList.add('oculto'); montarStatus(); } }); }
 // voltou do aplicativo do banco: confere como está o pedido
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && tela === 'telaStatus' && pedidoAtual && pedidoAtual.situacao !== 'Retirado') recarregarPedido(); });
 
@@ -660,9 +705,16 @@ $('btnPaguei').onclick = function(){
   r.onerror = function(){ informar(b, 'erroPix', 'Já paguei'); };
   r.readAsDataURL(f);
 };
-$('btnNovo').onclick = function(ev){ ev.preventDefault(); parar(); try { history.pushState({}, '', location.pathname); } catch (x) {} horaEscolhida = ''; carregarInfo(); };
+$('btnNovo').onclick = function(ev){ ev.preventDefault(); parar(); volta = null; try { history.pushState({}, '', location.pathname); } catch (x) {} horaEscolhida = ''; carregarInfo(); };
 
-function iniciar(){ var q = new URLSearchParams(location.search).get('pedido'); if (q) abrirPeloLink(q); else carregarInfo(); }
+function iniciar(){
+  var s = new URLSearchParams(location.search), q = s.get('pedido'), st = s.get('status') || s.get('collection_status'), id = s.get('payment_id') || s.get('collection_id') || '';
+  if (q && st) { // o Mercado Pago põe os dados dele no endereço: guarda o que serve e deixa o link limpo
+    id = /^\d{6,20}$/.test(id) ? id : ''; volta = { id: id, ok: st === 'approved' || st === 'in_process' || st === 'pending', n: 0 };
+    try { history.replaceState({}, '', '?pedido=' + encodeURIComponent(q)); } catch (e) {}
+  }
+  if (q) abrirPeloLink(q, volta && volta.id); else carregarInfo();
+}
 pintarTextos(); iniciar();
 </script>
 </body>
